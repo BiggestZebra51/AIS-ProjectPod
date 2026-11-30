@@ -50,7 +50,7 @@ export abstract class MiniGame {
         this.app.onGameFinished();
     }
 
-    destroy():void {
+    async destroy(): Promise<void> {
         this.app.renderer.removeListener('resize', this.onResize);
         this.app.ticker.remove(this.onUpdate, this);
         this.app.ticker.remove(this.onRender, this);

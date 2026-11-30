@@ -1,25 +1,21 @@
-import { Sprite, Texture, type Application, Ticker, Point, Container, type PointData, type DestroyOptions, type SpriteOptions, ObservablePoint, Assets } from "pixi.js";
+import { Sprite, Texture, type Application, Ticker, Point, Container, type PointData, type DestroyOptions, type SpriteOptions, ObservablePoint, Assets, type AssetsBundle } from "pixi.js";
 import { MiniGame } from "./mini_game";
 import { Direction, type InputHandler } from "./input_handler";
+import type { GameHandler } from "./games";
 
 
-
-type SnakeAssets = keyof typeof snakeAssetSources;
-
-const snakeAssetSources = {
-    "snake_head": "public/assets/snake/head.png",
-    "snake_body": "public/assets/snake/body.png",
-    "snake_curve": "public/assets/snake/curve.png",
+const ASSET_BUNDLE: AssetsBundle['assets'] = [
+    { alias: 'snake_head', src: 'public/assets/snake/head.png' },
+    { alias: 'snake_body', src: 'public/assets/snake/body.png' },
+    { alias: 'snake_curve', src: 'public/assets/snake/curve.png' },
 
     /* Kenney Game Assets - Platformer Pack Remastered */
-    "fish":"public/assets/snake/fishPink.png",
+    { alias: 'fish', src: 'public/assets/snake/fishPink.png' },
     /* Kenney Game Assets - Platformer Assets Base */
-    "water":"public/assets/snake/liquidWater.png",
-}
+    { alias: 'water', src: 'public/assets/snake/liquidWater.png' },
+];
 
-// @ts-expect-error
-const LoadedSnakeAssets:{[key in keyof typeof snakeAssetSources]: Texture} = {}
-
+Assets.addBundle('game-snake', ASSET_BUNDLE);
 
 const CELL_SIZE = 32;
 const GRID_SIZE = 12;
@@ -36,15 +32,9 @@ export class SnakeGame extends MiniGame {
     currentDirection:Direction = Direction.LEFT;
     paused: boolean = true;
 
-    static async loadAssets() {
-        for (const source in snakeAssetSources) {
-            LoadedSnakeAssets[source as keyof typeof snakeAssetSources] = await Assets.load<Texture>({"alias": source, "src": snakeAssetSources[source as keyof typeof snakeAssetSources]});
-        }
-    }
-
     constructor(app:Application, input:InputHandler) {
         super(app, input);
-        this.background.texture = LoadedSnakeAssets['water'];
+        this.background.texture = Texture.from('water');
 
         this.targetResolution = (GRID_SIZE + 1) * CELL_SIZE;
 
@@ -56,7 +46,7 @@ export class SnakeGame extends MiniGame {
         this.head = new BodyPart(this.gameContainer);
         this.head.setTexture("snake_head");
         
-        this.food = new GridSprite(this.gameContainer, undefined, LoadedSnakeAssets["fish"]);
+        this.food = new GridSprite(this.gameContainer, undefined, Texture.from('fish'));
 
     }
 
@@ -121,8 +111,9 @@ export class SnakeGame extends MiniGame {
         super.onFinished();
     }
 
-    destroy() {
+    async destroy(): Promise<void> {
         super.destroy();
+        await Assets.unloadBundle('game-snake');
 
         
         this.input.off("directionPressed", this.onDirectionPressed, this);
@@ -274,8 +265,8 @@ class GridSprite extends Sprite {
         return this.gridPosition.equals(p);
     }
 
-    setTexture(asset: SnakeAssets) {
-        this.texture = LoadedSnakeAssets[asset];
+    setTexture(asset: string) {
+        this.texture = Texture.from(asset);
         this.setSize(CELL_SIZE);
     }
 }
@@ -285,7 +276,7 @@ class BodyPart extends GridSprite {
     private _direction: Direction = Direction.UP;
 
     constructor(parent:Container, position?:PointData, next?: BodyPart) {
-        super(parent, position, LoadedSnakeAssets["snake_body"]);
+        super(parent, position, Texture.from('snake_body'));
         this._next = next;
     }
 

@@ -1,6 +1,6 @@
 import { MiniGame } from "./mini_game";
 import 'pixi.js/math-extras';
-import { Application, Color, ObservablePoint, Point, Sprite, Texture, Ticker } from "pixi.js";
+import { Application, Assets, Color, ObservablePoint, Point, Sprite, Texture, Ticker, type AssetsBundle } from "pixi.js";
 import type { InputHandler } from "./input_handler";
 
 import * as Utility from './utility'
@@ -8,8 +8,13 @@ import * as Utility from './utility'
 const columns = 6;
 const rows = 4;
 
-export class MemoryMatchGame extends MiniGame {
 
+const ASSET_BUNDLE: AssetsBundle['assets'] = [
+];
+
+Assets.addBundle('game-memory', ASSET_BUNDLE);
+
+export class MemoryMatchGame extends MiniGame {
     private cards:Card[] = [];
     private matchedCards:number = 0;
     
@@ -63,10 +68,11 @@ export class MemoryMatchGame extends MiniGame {
         }
     }
 
-    destroy() {
+    async destroy(): Promise<void> {
         super.destroy();
         this.cards = [];
         this._SelectedCard = undefined;
+        await Assets.unloadBundle('game-memory');
     }
     
     private createCard(id:any):Card {

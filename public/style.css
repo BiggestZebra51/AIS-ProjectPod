@@ -109,6 +109,10 @@ body, html {
     justify-content: space-around;
 }
 
+.footer > div > p {
+    margin: 0.2em 0;
+}
+
 
 /* tablet breakpoint */
 @media (min-width:768px) {

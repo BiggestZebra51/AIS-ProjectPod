@@ -49,7 +49,6 @@ export class SnakeGame extends MiniGame {
         this.targetResolution = (GRID_SIZE + 1) * CELL_SIZE;
 
         input.on("directionPressed", this.onDirectionPressed, this);
-        input.on("keyPressed", this.onKeyPressed, this);
 
 
         this.gameContainer.addChild(this.background);
@@ -59,12 +58,6 @@ export class SnakeGame extends MiniGame {
         
         this.food = new GridSprite(this.gameContainer, undefined, LoadedSnakeAssets["fish"]);
 
-    }
-
-    onKeyPressed(key:string) {
-        if(key == "Space") {
-            this.paused = !this.paused;
-        }
     }
 
     
@@ -123,13 +116,21 @@ export class SnakeGame extends MiniGame {
     }
 
     onFinished(): void {
-        alert("Game Over");
         this.paused = true;
-        this.start();
+        
+        super.onFinished();
+    }
+
+    destroy() {
+        super.destroy();
+
+        
+        this.input.off("directionPressed", this.onDirectionPressed, this);
     }
 
 
     private onDirectionPressed(direction: Direction) {
+        this.paused = false;
         // Skip if new direction and current are on the same axis
         // Use a second "currentDirection" to prevent user from switching direction around this check in a single move
         if((Direction.isVertical(this.currentDirection) == Direction.isVertical(direction))) {

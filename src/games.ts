@@ -39,7 +39,14 @@ class GameHandler {
         await SnakeGame.loadAssets();
         this.currentGame = new SnakeGame(this.app, this.input);
         this.currentGame.start();
-        
+    }
+
+    async onGameFinished() {
+        if(this.currentGame) {
+            await this.currentGame.destroy();
+            this.currentGame = undefined;
+        }
+        this.pause();
     }
 
     private onLocationHashChanged(ev: HashChangeEvent) {

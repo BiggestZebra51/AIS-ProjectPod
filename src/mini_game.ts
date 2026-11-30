@@ -17,7 +17,7 @@ export abstract class MiniGame {
         this.app = app;
         this.input = input;
         this.gameContainer = new Container();
-        this.app.stage.addChild(this.gameContainer);
+        this.app.stage.addChildAt(this.gameContainer, 0);
         
         this.background = new TilingSprite({
             texture: Texture.WHITE,
@@ -46,10 +46,14 @@ export abstract class MiniGame {
         this.gameContainer.position.set(width / 2, height / 2);
     }
     // OnFinished
-    abstract onFinished() : void;
+    onFinished() : void {
+        this.app.onGameFinished();
+    }
 
     destroy():void {
         this.app.renderer.removeListener('resize', this.onResize);
-        this.gameContainer.destroy(true);
+        this.app.ticker.remove(this.onUpdate, this);
+        this.app.ticker.remove(this.onRender, this);
+        this.gameContainer.destroy({children:true});
     }
 }

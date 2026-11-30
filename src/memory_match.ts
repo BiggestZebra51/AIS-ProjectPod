@@ -62,10 +62,6 @@ export class MemoryMatchGame extends MiniGame {
             card.onRender(ticker);
         }
     }
-    
-    onFinished() {
-        alert("Matched all cards!");
-    }
 
     destroy() {
         super.destroy();

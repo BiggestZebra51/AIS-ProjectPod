@@ -70,7 +70,7 @@ export class SnakeGame extends MiniGame {
         this.moveFood();
     }
 
-    onUpdate(ticker: Ticker): void {
+    onUpdate(): void {
         if(this.paused) {
             return;
         }

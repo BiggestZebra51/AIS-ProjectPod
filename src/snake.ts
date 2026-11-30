@@ -9,7 +9,10 @@ type SnakeAssets = keyof typeof snakeAssetSources;
 const snakeAssetSources = {
     "snake_head": "public/assets/snake/head.png",
     "snake_body": "public/assets/snake/body.png",
-    "snake_curve": "public/assets/snake/curve.png"
+    "snake_curve": "public/assets/snake/curve.png",
+
+    /* Kenney Game Assets - Platformer Pack Remastered */
+    "fish":"public/assets/snake/fishPink.png",
 }
 
 // @ts-expect-error

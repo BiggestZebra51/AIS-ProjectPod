@@ -6,4 +6,5 @@ export default defineConfig({
     port: 4000,
     open: false,
   },
+  base: "./"
 });

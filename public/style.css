@@ -1,3 +1,10 @@
+:root {
+    /* Sozaijiten - Vol. 119 - Images of Water */
+    --main-bg-src: url("./assets/Sozaijiten/AC096.JPG");
+    /* Sozaijiten - Vol. 178 - Greenery, Water & Air - Eco Images */
+    --header-bg-src: url("./assets/Sozaijiten/HJ134_350A.jpg");
+}
+
 body {
     margin: 0;
     padding: 0;
@@ -29,8 +36,6 @@ body, html {
     grid-template-areas:
         'header'
         'main-content'
-        'left-sidebar'
-        'right-sidebar'
         'footer';
 
     /* fallback height */
@@ -40,6 +45,8 @@ body, html {
     min-height:100svh;
 
     background-color: #4076d358;
+    background: var(--main-bg-src);
+    background-position-x: center;
 }
 
 /* general column padding */
@@ -50,17 +57,31 @@ body, html {
 /* assign columns to grid areas */
 .body-content > .header {
     grid-area:header;
-    background:#f97171;
     padding: 0;
+    background-image: var(--header-bg-src);
+    background-position-x: center;
+    text-align: center;
 }
+.body-content > .header > h1 {
+    font-size: 4em;
+}
+
 .body-content > .main-content {
     grid-area:main-content;
     background:#fff;
 }
+.page {
+    display: none;
+}
+.page.active {
+    display: block;
+}
+
 .body-content > .footer {
     grid-area:footer;
     background:#72c2f1;
 }
+
 
 /* tablet breakpoint */
 @media (min-width:768px) {
@@ -93,24 +114,6 @@ body, html {
 
 
 
-
-
-/* The hero image */
-.hero-image {
-    /* Use "linear-gradient" to add a darken background effect to the image (photographer.jpg). This will make the text easier to read */
-    /* background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("photographer.jpg"); */
-    
-    /* Set a specific height */
-    height: 5rem;
-
-    text-align: center;
-    
-    /* Position and center the image to scale nicely on all screens */
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: cover;
-    position: relative;
-}
 
 /* Add a black background color to the top navigation */
 .topnav {

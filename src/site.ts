@@ -9,11 +9,11 @@ function reloadTabs() {
         if(target == location) {
             btn.classList.add("active");
             const targetBody = document.getElementById(btn.getAttribute('data-target')!);
-            targetBody!.style.display = 'block'
+            targetBody!.classList.add("active")
         } else { 
             btn.classList.remove("active");
             const targetBody = document.getElementById(btn.getAttribute('data-target')!);
-            targetBody!.style.display = 'none'
+            targetBody!.classList.remove("active")
         }
     }
 }

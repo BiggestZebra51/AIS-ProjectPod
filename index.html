@@ -9,9 +9,27 @@
 </head>
 
 <body>
-    <div id="app">
-        <div id="pixi-container"></div>
+    <!-- <div class="hero-image"></div> -->
+    <div class="topnav">
+        <button class="active" data-target="home">Home</button>
+        <button data-target="why">Why</button>
+        <button data-target="about">About</button>
+        <button data-target="games">Games</button>
     </div>
-    <script type="module" src="/src/main.ts"></script>
+
+    <div class="pages"> 
+        <div id="home">Home</div>
+        <div id="why">Why</div>
+        <div id="about">About</div>
+        <div id="games">
+            <div id="app" style="width: 500px; height: 500px;">
+                <div id="pixi-container"></div>
+            </div>
+        </div>
+    </div>
+
+    
+    <script type="module" src="/src/games.ts"></script>
+    <script type="module" src="/src/site.ts"></script>
 </body>
 </html>

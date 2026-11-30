@@ -26,8 +26,3 @@ import { InputHandler } from "./input_handler.ts";
   globalThis.InputHandler = input
 
 })();
-
-// Create a gamestate class
-// Initialize board method
-// Start menu and end menu
-

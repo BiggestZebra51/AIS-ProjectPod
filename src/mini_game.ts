@@ -37,8 +37,10 @@ export abstract class MiniGame {
     // Start
     abstract start() : void;
     // Update
+    //@ts-expect-error
     onUpdate(ticker: Ticker): void {};
     // Render
+    //@ts-expect-error
     onRender(ticker: Ticker): void {};
 
     onResize(width: number, height: number): void {

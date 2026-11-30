@@ -1,4 +1,4 @@
-import { Sprite, Texture, Ticker, Point, Container, type PointData, type DestroyOptions, type SpriteOptions, ObservablePoint, Assets, type AssetsBundle } from "pixi.js";
+import { Sprite, Texture, Point, Container, type PointData, type DestroyOptions, type SpriteOptions, ObservablePoint, Assets, type AssetsBundle } from "pixi.js";
 import { MiniGame } from "./mini_game";
 import { Direction, type InputHandler } from "./input_handler";
 import type { GameHandler } from "./games";
@@ -70,7 +70,7 @@ export class SnakeGame extends MiniGame {
         this.moveFood();
     }
 
-    onUpdate(ticker: Ticker): void {
+    onUpdate(): void {
         if(this.paused) {
             return;
         }

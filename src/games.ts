@@ -314,4 +314,4 @@ declare global {
 
 
 globalThis.Games = new GameHandler();
-await globalThis.Games.setupApp();
+globalThis.Games.setupApp();

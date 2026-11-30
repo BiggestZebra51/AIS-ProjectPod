@@ -13,6 +13,8 @@ const snakeAssetSources = {
 
     /* Kenney Game Assets - Platformer Pack Remastered */
     "fish":"public/assets/snake/fishPink.png",
+    /* Kenney Game Assets - Platformer Assets Base */
+    "water":"public/assets/snake/liquidWater.png",
 }
 
 // @ts-expect-error
@@ -43,16 +45,21 @@ export class SnakeGame extends MiniGame {
 
     constructor(app:Application, input:InputHandler) {
         super(app, input);
-        this.onResize(this.app.screen.width, this.app.screen.height)
+        this.background.texture = LoadedSnakeAssets['water'];
+
+        this.onResize(this.app.screen.width, this.app.screen.height);
 
         input.on("directionPressed", this.onDirectionPressed, this);
         input.on("keyPressed", this.onKeyPressed, this);
 
+
+        this.gameContainer.addChild(this.background);
+
         this.head = new BodyPart(this.gameContainer);
         this.head.setTexture("snake_head");
         
-        this.food = new GridSprite(this.gameContainer, undefined, Texture.WHITE);
-        this.food.tint = "red";
+        this.food = new GridSprite(this.gameContainer, undefined, LoadedSnakeAssets["fish"]);
+
     }
 
     onKeyPressed(key:string) {
@@ -149,7 +156,7 @@ export class SnakeGame extends MiniGame {
             return this.onFinished()
         }
 
-        //  Apple - Grow and move
+        //  Food - Grow and move
         else if(this.food.isAtGridPoint(position)) {
             // Move the food somewhere else
             this.moveFood();
@@ -179,6 +186,7 @@ export class SnakeGame extends MiniGame {
         }
         while(this.head.isAtGridPoint(newPosition));
 
+        this.food.angle =  Math.round(Math.random() * 3) * 90;
         this.food.gridPosition.copyFrom(newPosition);
     }
 }

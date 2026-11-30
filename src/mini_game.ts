@@ -1,10 +1,11 @@
-import { Container, UPDATE_PRIORITY, type Application, type Ticker } from "pixi.js";
+import { Container, Texture, TilingSprite, UPDATE_PRIORITY, type Application, type Ticker } from "pixi.js";
 import type { InputHandler } from "./input_handler";
 
 export abstract class MiniGame {
     protected app:Application;
     protected input:InputHandler;
     protected gameContainer:Container;
+    protected background: TilingSprite;
     protected targetResolution = 512;
 
     constructor(app:Application, input: InputHandler) {
@@ -13,6 +14,12 @@ export abstract class MiniGame {
         this.gameContainer = new Container();
         this.app.stage.addChild(this.gameContainer);
         
+        this.background = new TilingSprite({
+            texture: Texture.WHITE,
+            width: app.screen.width,
+            height: app.screen.height,
+            anchor: 0.5
+        });
 
         this.app.renderer.on('resize', this.onResize, this);
         this.app.ticker.add(this.onUpdate, this, UPDATE_PRIORITY.HIGH);
@@ -29,7 +36,7 @@ export abstract class MiniGame {
     onRender(ticker: Ticker): void {};
 
     onResize(width: number, height: number): void {
-        this.gameContainer.scale.set( width / this.targetResolution); 
+        this.gameContainer.scale.set(width / this.targetResolution); 
 
         this.gameContainer.position.set(width / 2, height / 2);
     }

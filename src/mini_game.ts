@@ -5,6 +5,7 @@ export abstract class MiniGame {
     protected app:Application;
     protected input:InputHandler;
     protected gameContainer:Container;
+    protected targetResolution = 512;
 
     constructor(app:Application, input: InputHandler) {
         this.app = app;
@@ -12,11 +13,12 @@ export abstract class MiniGame {
         this.gameContainer = new Container();
         this.app.stage.addChild(this.gameContainer);
         
-        this.gameContainer.position.set(this.app.screen.width / 2, this.app.screen.height / 2);
 
         this.app.renderer.on('resize', this.onResize, this);
         this.app.ticker.add(this.onUpdate, this, UPDATE_PRIORITY.HIGH);
         this.app.ticker.add(this.onRender, this, UPDATE_PRIORITY.LOW);
+
+        this.onResize(this.app.screen.width, this.app.screen.height)
     }
 
     // Start
@@ -26,8 +28,10 @@ export abstract class MiniGame {
     // Render
     onRender(ticker: Ticker): void {};
 
-    onResize(screenWidth: number, screenHeight: number): void {
-        this.gameContainer.position.set(screenWidth / 2, screenHeight / 2);
+    onResize(width: number, height: number): void {
+        this.gameContainer.scale.set( width / this.targetResolution); 
+
+        this.gameContainer.position.set(width / 2, height / 2);
     }
     // OnFinished
     abstract onFinished() : void;

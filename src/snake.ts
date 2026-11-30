@@ -16,9 +16,14 @@ const snakeAssetSources = {
 const LoadedSnakeAssets:{[key in keyof typeof snakeAssetSources]: Texture} = {}
 
 
+const CELL_SIZE = 32;
+const GRID_SIZE = 12;
+const GRID_SIZE_HALF = GRID_SIZE / 2;
+
 export class SnakeGame extends MiniGame {
     lastUpdateTime = 0;
     gameSpeed = 150;
+    targetResolution = (GRID_SIZE + 1) * CELL_SIZE
 
     head:BodyPart;
     food:GridSprite;
@@ -35,6 +40,7 @@ export class SnakeGame extends MiniGame {
 
     constructor(app:Application, input:InputHandler) {
         super(app, input);
+        this.onResize(this.app.screen.width, this.app.screen.height)
 
         input.on("directionPressed", this.onDirectionPressed, this);
         input.on("keyPressed", this.onKeyPressed, this);
@@ -45,6 +51,7 @@ export class SnakeGame extends MiniGame {
         this.food = new GridSprite(this.gameContainer, undefined, Texture.WHITE);
         this.food.tint = "red";
     }
+
     onKeyPressed(key:string) {
         if(key == "Space") {
             this.paused = !this.paused;
@@ -127,16 +134,15 @@ export class SnakeGame extends MiniGame {
     private moveSnakeBody(position: PointData, direction: Direction) {
         // Check for collision at new position
         //  Edge - End game
-        if  (position.x < -10 || position.x > 10
-          || position.y < -10 || position.y > 10) 
+
+        if  (position.x < -GRID_SIZE_HALF || position.x > GRID_SIZE_HALF
+          || position.y < -GRID_SIZE_HALF || position.y > GRID_SIZE_HALF)
         {
-            console.warn("Hit edge!");
             return this.onFinished()
         }
 
         //  Body - End game
         else if(this.head.isAtGridPoint(position)) {
-            console.warn("Hit body!");
             return this.onFinished()
         }
 
@@ -164,8 +170,8 @@ export class SnakeGame extends MiniGame {
         // This is pretty inefficient and can get in bad loops once the snake covers most the board
         do {
             newPosition = {
-                x: Math.round(Math.random() * 20 - 10),
-                y: Math.round(Math.random() * 20 - 10)
+                x: Math.round(Math.random() * GRID_SIZE - GRID_SIZE_HALF),
+                y: Math.round(Math.random() * GRID_SIZE - GRID_SIZE_HALF)
             }
         }
         while(this.head.isAtGridPoint(newPosition));
@@ -176,21 +182,21 @@ export class SnakeGame extends MiniGame {
 
 class GridSprite extends Sprite {
     /** The size of a cell on the grid */
-    gridCellSize = 32;
+    //gridCellSize = 32;
     _gridPosition: ObservablePoint;
 
     constructor(parent:Container, position?:PointData, options?: SpriteOptions | Texture){
         super(options)
         this.anchor = 0.5
-        this.setSize(this.gridCellSize);
+        this.setSize(CELL_SIZE);
         
         parent.addChild(this);
 
         // Initialize grid position with an observer to update the internal position
         this._gridPosition = new ObservablePoint({ _onUpdate: (p) => {
             if(p) {
-                this.position.x = Math.round(p.x) * this.gridCellSize
-                this.position.y = Math.round(p.y) * this.gridCellSize
+                this.position.x = Math.round(p.x) * CELL_SIZE
+                this.position.y = Math.round(p.y) * CELL_SIZE
             }
         }});
         
@@ -259,7 +265,7 @@ class GridSprite extends Sprite {
 
     setTexture(asset: SnakeAssets) {
         this.texture = LoadedSnakeAssets[asset];
-        this.setSize(this.gridCellSize);
+        this.setSize(CELL_SIZE);
     }
 }
 

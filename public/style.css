@@ -103,6 +103,9 @@ body, html {
 .body-content > .footer {
     grid-area:footer;
     background:#72c2f1;
+
+    display: flex;
+    justify-content: space-around;
 }
 
 

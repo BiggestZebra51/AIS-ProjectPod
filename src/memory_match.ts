@@ -3,6 +3,8 @@ import 'pixi.js/math-extras';
 import { Application, Color, ObservablePoint, Point, Sprite, Texture, Ticker } from "pixi.js";
 import type { InputHandler } from "./input_handler";
 
+import * as Utility from './utility'
+
 const columns = 6;
 const rows = 4;
 
@@ -169,7 +171,7 @@ class Card {
         
         let targetScale = cardSize.multiplyScalar(target);
 
-        lerpSmoothPoint(this.Sprite.scale, targetScale, ticker.deltaTime, 0.5);
+        Utility.lerpSmoothPoint(this.Sprite.scale, targetScale, ticker.deltaTime, 0.5);
     }
     
     public isLocked():boolean {
@@ -187,18 +189,4 @@ class Card {
     public getSprite():Sprite {
         return this.Sprite;
     }
-}
-
-function lerpSmoothPoint(value:Point, target:Point, dt:number, h:number) {
-    // Directly set the values instead of returning a new point
-    value.set(
-        lerpSmooth(value.x, target.x, dt, h),
-        lerpSmooth(value.y, target.y, dt, h)
-    );
-}
-
-// Smooth lerp credit Freya Holmér
-function lerpSmooth(a:number, b:number, dt:number, h:number) {
-    let exp = Math.pow(2, -dt/h)
-    return b+(a-b)*exp;
 }

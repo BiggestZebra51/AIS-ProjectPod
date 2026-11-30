@@ -170,3 +170,23 @@ body, html {
     background-color: midnightblue;
     color: white;
 }
+
+.about_people_collection {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+}
+
+/*About page*/
+.about_person {
+    display: flex;
+    text-align: justify;
+}
+.about_person > div {
+    font-size: 3em;
+}
+.about_person > p {
+    align-content: center;
+    font-size: 2em;
+    margin: 0;
+}

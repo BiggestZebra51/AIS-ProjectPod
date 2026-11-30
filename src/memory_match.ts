@@ -1,13 +1,11 @@
 import { MiniGame } from "./mini_game";
 import 'pixi.js/math-extras';
-import { Application, Color, Container, ObservablePoint, Point, Sprite, Texture, Ticker } from "pixi.js";
+import { Application, Color, ObservablePoint, Point, Sprite, Texture, Ticker } from "pixi.js";
 
 const columns = 6;
 const rows = 4;
 
-export class MemoryMatch extends MiniGame {
-    private app:Application;
-    private gameContainer:Container;
+export class MemoryMatchGame extends MiniGame {
 
     private cards:Card[] = [];
     private matchedCards:number = 0;
@@ -16,9 +14,8 @@ export class MemoryMatch extends MiniGame {
     private _LastClickTime:number = -9999;
 
     constructor(app:Application) {
-        super();
-        this.app = app;
-        this.gameContainer = new Container();
+        super(app);
+        this.gameContainer.scale = 2;
 
         // For development purposes
         if ((columns*rows) % 2 != 0) {
@@ -29,13 +26,6 @@ export class MemoryMatch extends MiniGame {
         
         const uniqueCardCount = (columns*rows)/2;
         console.log(uniqueCardCount + " required unique cards");
-
-        this.app.stage.addChild(this.gameContainer);
-        this.gameContainer.scale = 2;
-        this.gameContainer.position.set(this.app.screen.width / 2, this.app.screen.height / 2);
-
-        this.app.renderer.on('resize', this.onResize, this);
-        this.app.ticker.add(this.onRender, this);
         
         for(let i = 0; i < uniqueCardCount; i++) {
             // Create a card Sprite
@@ -69,8 +59,15 @@ export class MemoryMatch extends MiniGame {
             card.onRender(ticker);
         }
     }
-    onResize(screenWidth: number, screenHeight: number): void {
-        this.gameContainer.position.set(screenWidth / 2, screenHeight / 2);
+    
+    onFinished() {
+        alert("Matched all cards!");
+    }
+
+    destroy() {
+        super.destroy();
+        this.cards = [];
+        this._SelectedCard = undefined;
     }
     
     private createCard(id:any):Card {
@@ -113,17 +110,6 @@ export class MemoryMatch extends MiniGame {
         }
     }
 
-    onFinished() {
-        alert("Matched all cards!");
-    }
-
-    destroy() {
-        this.app.renderer.removeListener('resize', this.onResize);
-        this.gameContainer.destroy(true);
-        this.cards = [];
-        this._SelectedCard = undefined;
-    }
-
     private resetCards(a:Card, b:Card) {
         setTimeout(() => {
             a.hide();
@@ -152,10 +138,10 @@ class Card {
         this.Sprite.anchor.set(0.5);
 
 
-        this.Sprite.on('pointerenter',(event) => {
+        this.Sprite.on('pointerenter',() => {
             this._hovered = true;
         }, this);
-        this.Sprite.on('pointerleave',(event) => {
+        this.Sprite.on('pointerleave',() => {
             this._hovered = false;
         }, this);
     }

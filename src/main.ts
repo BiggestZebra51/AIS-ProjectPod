@@ -1,5 +1,5 @@
 import { Application } from "pixi.js";
-import { MemoryMatch } from "./memory_match.ts";
+import { MemoryMatchGame } from "./memory_match.ts";
 
 (async () => {
   // Create a new application
@@ -10,7 +10,7 @@ import { MemoryMatch } from "./memory_match.ts";
   // Append the application canvas to the document body
   document.getElementById("pixi-container")!.appendChild(app.canvas);
 
-  let game = new MemoryMatch(app);
+  let game = new MemoryMatchGame(app);
   game.initialize();
 
   // TODO: Remove testing variable

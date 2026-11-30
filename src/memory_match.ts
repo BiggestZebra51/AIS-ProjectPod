@@ -36,7 +36,7 @@ export class MemoryMatchGame extends MiniGame {
         }
     }
 
-    initialize(): void {
+    start(): void {
         this.matchedCards = 0;
 
         let availableCards = [...this.cards];

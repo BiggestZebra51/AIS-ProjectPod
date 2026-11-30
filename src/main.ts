@@ -15,7 +15,7 @@ import { InputHandler } from "./input_handler.ts";
   const input = new InputHandler();
 
   let game = new MemoryMatchGame(app);
-  game.initialize();
+  game.start();
 
   // TODO: Remove testing variable
   // Store game for testing

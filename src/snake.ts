@@ -5,14 +5,14 @@ import type { GameHandler } from "./games";
 
 
 const ASSET_BUNDLE: AssetsBundle['assets'] = [
-    { alias: 'snake_head', src: 'public/assets/snake/head.png' },
-    { alias: 'snake_body', src: 'public/assets/snake/body.png' },
-    { alias: 'snake_curve', src: 'public/assets/snake/curve.png' },
+    { alias: 'snake_head', src: 'assets/snake/head.png' },
+    { alias: 'snake_body', src: 'assets/snake/body.png' },
+    { alias: 'snake_curve', src: 'assets/snake/curve.png' },
 
     /* Kenney Game Assets - Platformer Pack Remastered */
-    { alias: 'fish', src: 'public/assets/snake/fishPink.png' },
+    { alias: 'fish', src: 'assets/snake/fishPink.png' },
     /* Kenney Game Assets - Platformer Assets Base */
-    { alias: 'water', src: 'public/assets/snake/liquidWater.png' },
+    { alias: 'water', src: 'assets/snake/liquidWater.png' },
 ];
 
 Assets.addBundle('game-snake', ASSET_BUNDLE);

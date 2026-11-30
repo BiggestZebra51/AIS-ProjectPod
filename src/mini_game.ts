@@ -1,11 +1,14 @@
 import { Container, type Application, type Ticker } from "pixi.js";
+import type { InputHandler } from "./input_handler";
 
 export abstract class MiniGame {
     protected app:Application;
+    protected input:InputHandler;
     protected gameContainer:Container;
 
-    constructor(app:Application) {
+    constructor(app:Application, input: InputHandler) {
         this.app = app;
+        this.input = input;
         this.gameContainer = new Container();
         this.app.stage.addChild(this.gameContainer);
         

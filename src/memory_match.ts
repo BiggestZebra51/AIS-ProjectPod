@@ -1,6 +1,7 @@
 import { MiniGame } from "./mini_game";
 import 'pixi.js/math-extras';
 import { Application, Color, ObservablePoint, Point, Sprite, Texture, Ticker } from "pixi.js";
+import type { InputHandler } from "./input_handler";
 
 const columns = 6;
 const rows = 4;
@@ -13,8 +14,8 @@ export class MemoryMatchGame extends MiniGame {
     private _SelectedCard?:Card;
     private _LastClickTime:number = -9999;
 
-    constructor(app:Application) {
-        super(app);
+    constructor(app:Application, input:InputHandler) {
+        super(app, input);
         this.gameContainer.scale = 2;
 
         // For development purposes

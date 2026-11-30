@@ -87,6 +87,9 @@ body, html {
     grid-area:main-content;
     background:#fff;
 }
+.body-content > .main-content:has(#games.active) {
+    background:none !important;
+}
 .page {
     display: none;
 }

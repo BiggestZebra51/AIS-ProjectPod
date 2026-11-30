@@ -1,4 +1,4 @@
-import { Application, Assets, Color, Container, FederatedPointerEvent, Point, Sprite, Text, Texture, Ticker, UPDATE_PRIORITY} from "pixi.js";
+import { Application, Assets, Color, Container, Point, Sprite, Text, Texture, Ticker, UPDATE_PRIORITY} from "pixi.js";
 import { SnakeGame } from "./snake.ts";
 import { InputHandler } from "./input_handler.ts";
 import type { MiniGame } from "./mini_game.ts";
@@ -103,12 +103,12 @@ export class GameHandler extends Application {
         this.input.unpause();
     }
 
-    private pause() {
+    public pause() {
         this.gameTicker.stop();
         this.menu?.show();
         this._paused = true;
     }
-    private play() {
+    public play() {
         this.gameTicker.start();
         this.input.unpause();
 
@@ -134,6 +134,7 @@ class MenuPanel extends Container {
 
         this.addButton('snake', 'Snake', this.gameButtonPressed.bind(this));
         this.addButton('memory', 'Memory matching', this.gameButtonPressed.bind(this));
+        this.addButton('continue', 'Resume', app.play.bind(app), () => app.currentGame != undefined);
     }
 
     initialize() {
@@ -148,22 +149,25 @@ class MenuPanel extends Container {
         for (const btn of this.buttons) {
             btn.render(ticker);
         }
+        this.alignButtons();
     }
 
-    private addButton(id:string, label:string, onPressed: (btn: MenuButton)=>void):MenuButton {
+    private addButton(id:string, label:string, onPressed: (btn: MenuButton)=>void, shouldRender?: (btn: MenuButton)=>boolean):MenuButton {
         if(this.buttons.find(btn=>btn.id == id)) throw new Error("Button of id '" + id + "' already exists!");
         
-        const button = new MenuButton(id, label, this.gameButtonPressed.bind(this));
+        const button = new MenuButton(id, label, onPressed, shouldRender);
         this.buttons.push(button);
         this.addChild(button);
-        this.alignButtons()
+        //this.alignButtons();
         return button;
     }
 
     private alignButtons() {
+        const visibleCount = this.buttons.filter(btn => btn.shouldRender).length;
+        const padding = 12;
         for (let index = 0; index < this.buttons.length; index++) {
             const button = this.buttons[index];
-            button.y = (button.height + 12) * index - (button.height * this.buttons.length/4);
+            button.y = (button.height + padding) * (index - (visibleCount-1)/2);
         }
     }
     
@@ -208,7 +212,12 @@ class MenuButton extends Container {
     private _pressColor = new Color(0xeaeaea);
 
     private _pressCallback:(btn: MenuButton)=>void;
-    
+    private _shouldRender?: (btn: MenuButton)=>boolean
+
+    public get shouldRender(): boolean {
+        if(!this._shouldRender) return true;
+        return this._shouldRender(this);
+    }
     
     public get id() : string {
         return this._id;
@@ -222,7 +231,7 @@ class MenuButton extends Container {
         this._labelText.text = value;
     }
     
-    constructor(id:string, label:string, onPressed: (btn: MenuButton)=>void) {
+    constructor(id:string, label:string, onPressed: (btn: MenuButton)=>void, shouldRender?: (btn: MenuButton)=>boolean) {
         super(Texture.WHITE);
         this._id = id;
 
@@ -245,6 +254,7 @@ class MenuButton extends Container {
         this.addChild(this._labelText);
 
         this._pressCallback = onPressed;
+        this._shouldRender = shouldRender;
 
         this.eventMode = 'static'
         this.onpointerenter = this.onHoverEnter;
@@ -254,25 +264,31 @@ class MenuButton extends Container {
         this.onclick = this.onClicked;
     }
 
-    private onPointerDown(event: FederatedPointerEvent) {
+    private onPointerDown() {
         this._pressed = true;
     }
-    private onPointerUp(event: FederatedPointerEvent) {
+    private onPointerUp() {
         this._pressed = false;
     }
 
-    private onClicked(event: FederatedPointerEvent) {
+    private onClicked() {
         this._pressCallback(this);
     }
 
-    private onHoverExit(event: FederatedPointerEvent) {
+    private onHoverExit() {
         this._hovered = false;
     }
-    private onHoverEnter(event: FederatedPointerEvent) {
+    private onHoverEnter() {
         this._hovered = true;
     }
 
     render(ticker: Ticker) {
+        if(!this.shouldRender) {
+            if(this.visible) this.visible = false;
+            return;
+        } else if(!this.visible) {
+            this.visible = true;
+        }
         // If hovered, the target should be x1.2
         let targetScale = 1;
         let targetColor = this._baseColor;

@@ -18,7 +18,7 @@ export class MemoryMatchGame extends MiniGame {
 
     constructor(app:Application, input:InputHandler) {
         super(app, input);
-        this.gameContainer.scale = 2;
+        this.targetResolution = 256;
 
         // For development purposes
         if ((columns*rows) % 2 != 0) {
@@ -130,7 +130,6 @@ class Card {
     private _hovered = false;
     
     constructor(id: any) {
-        //const texture = await Assets.load("/assets/bunny.png");
         this.Sprite = new Sprite(Texture.WHITE);
         this.Sprite.setSize({width:cardSize.x,height:cardSize.y});
         

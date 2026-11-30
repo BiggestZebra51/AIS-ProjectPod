@@ -28,7 +28,6 @@ const GRID_SIZE_HALF = GRID_SIZE / 2;
 export class SnakeGame extends MiniGame {
     lastUpdateTime = 0;
     gameSpeed = 150;
-    targetResolution = (GRID_SIZE + 1) * CELL_SIZE
 
     head:BodyPart;
     food:GridSprite;
@@ -47,7 +46,7 @@ export class SnakeGame extends MiniGame {
         super(app, input);
         this.background.texture = LoadedSnakeAssets['water'];
 
-        this.onResize(this.app.screen.width, this.app.screen.height);
+        this.targetResolution = (GRID_SIZE + 1) * CELL_SIZE;
 
         input.on("directionPressed", this.onDirectionPressed, this);
         input.on("keyPressed", this.onKeyPressed, this);
@@ -427,4 +426,3 @@ class BodyPart extends GridSprite {
         super.destroy(options);
     }
 }
-

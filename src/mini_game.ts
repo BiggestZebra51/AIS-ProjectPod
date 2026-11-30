@@ -6,7 +6,12 @@ export abstract class MiniGame {
     protected input:InputHandler;
     protected gameContainer:Container;
     protected background: TilingSprite;
-    protected targetResolution = 512;
+    private _targetResolution = 512;
+
+    protected set targetResolution(value : number) {
+        this._targetResolution = value;
+        this.onResize(this.app.screen.width, this.app.screen.height);
+    }
 
     constructor(app:Application, input: InputHandler) {
         this.app = app;
@@ -16,8 +21,8 @@ export abstract class MiniGame {
         
         this.background = new TilingSprite({
             texture: Texture.WHITE,
-            width: app.screen.width,
-            height: app.screen.height,
+            width: this._targetResolution,
+            height: this._targetResolution,
             anchor: 0.5
         });
 
@@ -36,7 +41,7 @@ export abstract class MiniGame {
     onRender(ticker: Ticker): void {};
 
     onResize(width: number, height: number): void {
-        this.gameContainer.scale.set(width / this.targetResolution); 
+        this.gameContainer.scale.set(width / this._targetResolution); 
 
         this.gameContainer.position.set(width / 2, height / 2);
     }

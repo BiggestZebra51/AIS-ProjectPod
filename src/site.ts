@@ -27,8 +27,29 @@ function onTabButtonPressed(event: PointerEvent) {
     reloadTabs();
 }
 
+function imageGalleryPick(img: HTMLImageElement):void {
+    const targetId = img.parentElement?.dataset['target']!;
+    const target = document.getElementById(targetId + '-image') as HTMLImageElement;
+    const desc = img.dataset['desc']!;
+
+    target.src = img.src;
+    target.alt = img.alt;
+
+    target.nextElementSibling!.textContent = img.alt
+    document.getElementById(targetId + '-description')!.textContent = desc;
+}
+
 for(const btn of navigationTabs) {
     //@ts-expect-error
-    btn.addEventListener('click', onTabButtonPressed)
+    btn.addEventListener('click', onTabButtonPressed);
+}
+
+let first = true;
+for(const img of document.querySelectorAll('.image-gallery > .row > img')) {
+    (img as HTMLImageElement).onclick = ev=>imageGalleryPick(ev.target as HTMLImageElement);
+    if(first) {
+        (img as HTMLImageElement).click();
+        first = false;
+    }
 }
 reloadTabs();

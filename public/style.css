@@ -193,3 +193,27 @@ body, html {
     font-size: 2em;
     margin: 0;
 }
+
+/* Image Gallery */
+.image-gallery > .row {
+    display: flex;
+    justify-content: space-evenly;
+}
+.image-gallery > .row > img {
+    /* max-width: 10em; */
+    min-width: 33.3333333333%;
+    cursor: pointer;
+}
+
+.preview {
+  position: relative;
+}
+.image-gallery > .preview >  .preview-text {
+    padding: 0.2em;
+    position: absolute;
+    bottom: 15px;
+    left: 15px;
+    color: midnightblue;
+    background-color: #b4b7ffcc;
+    font-size: 2em;
+}

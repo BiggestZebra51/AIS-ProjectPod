@@ -88,6 +88,7 @@ export class GameHandler extends Application {
         
         if(url.hash == LOCATION_HASH) {
             this.resume();
+            this.renderer.resize(this.canvas.parentElement!.clientWidth, this.canvas.parentElement!.clientHeight);
         } else {
             this.halt();
         }

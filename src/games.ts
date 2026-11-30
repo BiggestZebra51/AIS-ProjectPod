@@ -1,28 +1,73 @@
 import { Application } from "pixi.js";
 import { SnakeGame } from "./snake.ts";
 import { InputHandler } from "./input_handler.ts";
+import type { MiniGame } from "./mini_game.ts";
 
-(async () => {
-  // Create a new application
-  const app = new Application();
+const LOCATION_HASH = "#games"
 
-  // Initialize the application
-  await app.init({ background: "#1099bb", resizeTo: window });
-  // Append the application canvas to the document body
-  document.getElementById("pixi-container")!.appendChild(app.canvas);
+class GameHandler {
+    app:Application;
+    input:InputHandler;
+    currentGame:MiniGame | undefined;
 
-  
-  const input = new InputHandler();
+    constructor() {
+        this.app = new Application();
+        this.input = new InputHandler();
 
-  await SnakeGame.loadAssets();
-  let game = new SnakeGame(app,input);
-  game.start();
+        this.setupApp();
+    }
 
-  // TODO: Remove testing variable
-  // Store game for testing
-  //@ts-expect-error
-  globalThis.GAME = game;
-  //@ts-expect-error
-  globalThis.InputHandler = input
+    private async setupApp() {
+        const container = document.getElementById("pixi-container");
 
-})();
+        // Initialize the application
+        await this.app.init({ background: "#1099bb", resizeTo: container||window });
+        // Append the application canvas to the document body
+        container!.appendChild(this.app.canvas);
+        
+        if(window.location.hash != LOCATION_HASH) {
+            this.stop();
+        }
+    
+        window.addEventListener('hashchange', this.onLocationHashChanged.bind(this));
+    }
+
+    async loadGame() {
+        // TODO: Have game clean up
+        // TODO: Return static instance of a game if already created
+        // TODO: Have menu to pick game
+        await SnakeGame.loadAssets();
+        this.currentGame = new SnakeGame(this.app, this.input);
+        this.currentGame.start();
+        
+    }
+
+    private onLocationHashChanged(ev: HashChangeEvent) {
+        const url = new URL(ev.newURL);
+        
+        if(url.hash == LOCATION_HASH) {
+            this.start();
+        } else {
+            this.stop();
+        }
+    }
+
+    private stop() {
+        this.app.ticker.stop();
+        this.input.pause();
+    }
+    private start() {
+        this.app.ticker.start();
+        this.input.unpause();
+    }
+}
+
+
+
+declare global {
+    var Games:GameHandler 
+}
+
+
+globalThis.Games = new GameHandler();
+globalThis.Games.loadGame();

@@ -6,6 +6,13 @@ export class InputHandler extends EventEmitter<{
 }> {
     activeKeys: {[id: string] : boolean} = {};
 
+    /**
+     * Stops any events being emitted from this class
+     * 
+     * `activeKeys` is still handled when paused
+     */
+    private _paused:boolean = false;
+
     constructor() {
         super();
 
@@ -17,6 +24,7 @@ export class InputHandler extends EventEmitter<{
         if(!this.activeKeys[event.code]) {
             this.activeKeys[event.code] = true;
 
+            if(this._paused) return;
             this.emit('keyPressed', event.code);
             this.handleDirectionPressed(event.code)
         }
@@ -66,6 +74,23 @@ export class InputHandler extends EventEmitter<{
     }
     get isRightPressed(): boolean {
         return this.activeKeys["KeyD"] || this.activeKeys["ArrowRight"];
+    }
+
+    /**
+     * Stops any events being emitted from this class
+     * 
+     * `activeKeys` is still handled when paused
+     */
+    public pause() {
+        this._paused = true;
+    }
+    /**
+     * Continues events being emitted from this class
+     * 
+     * `activeKeys` is still handled when paused
+     */
+    public unpause() {
+        this._paused = false;
     }
 }
 

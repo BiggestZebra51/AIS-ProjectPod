@@ -2,7 +2,12 @@
     /* Sozaijiten - Vol. 119 - Images of Water */
     --main-bg-src: url("./assets/Sozaijiten/AC096.JPG");
     /* Sozaijiten - Vol. 178 - Greenery, Water & Air - Eco Images */
-    --header-bg-src: url("./assets/Sozaijiten/HJ134_350A.jpg");
+    --header-bg-src: url("./assets/Sozaijiten/HJ110_350A.jpg");
+}
+
+@font-face {
+    font-family: 'Sissy That Font';
+    src: url('./assets/fonts/Sissy_That_Font.otf');
 }
 
 body {
@@ -59,11 +64,23 @@ body, html {
     grid-area:header;
     padding: 0;
     background-image: var(--header-bg-src);
-    background-position-x: center;
+    background-position: center;
+    background-size: cover;
     text-align: center;
 }
 .body-content > .header > h1 {
-    font-size: 4em;
+    font-family: 'Sissy That Font';
+    font-size: 6em;
+    font-weight: normal;
+    color: midnightblue;
+    margin: 0.2em auto 0
+}
+.body-content > .header > h2 {
+    font-family: serif;
+    color: midnightblue;
+    margin: 0 auto 0.2em;
+    position: relative;
+    top: -1em;
 }
 
 .body-content > .main-content {
@@ -144,6 +161,6 @@ body, html {
 
 /* Add a color to the active/current link */
 .topnav button.active {
-    background-color: #04AA6D;
+    background-color: midnightblue;
     color: white;
 }

@@ -14,6 +14,7 @@ import { InputHandler } from "./input_handler.ts";
   
   const input = new InputHandler();
 
+  await SnakeGame.loadAssets();
   let game = new SnakeGame(app,input);
   game.start();
 

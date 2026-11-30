@@ -1,6 +1,19 @@
-import { Sprite, Texture, type Application, Ticker, Point, Container, type PointData, type DestroyOptions, type SpriteOptions, ObservablePoint } from "pixi.js";
+import { Sprite, Texture, type Application, Ticker, Point, Container, type PointData, type DestroyOptions, type SpriteOptions, ObservablePoint, Assets } from "pixi.js";
 import { MiniGame } from "./mini_game";
 import { Direction, type InputHandler } from "./input_handler";
+
+
+
+type SnakeAssets = keyof typeof snakeAssetSources;
+
+const snakeAssetSources = {
+    "snake_head": "public/assets/snake/head.png",
+    "snake_body": "public/assets/snake/body.png",
+    "snake_curve": "public/assets/snake/curve.png"
+}
+
+// @ts-expect-error
+const LoadedSnakeAssets:{[key in keyof typeof snakeAssetSources]: Texture} = {}
 
 
 export class SnakeGame extends MiniGame {
@@ -14,14 +27,20 @@ export class SnakeGame extends MiniGame {
     currentDirection:Direction = Direction.LEFT;
     paused: boolean = true;
 
+    static async loadAssets() {
+        for (const source in snakeAssetSources) {
+            LoadedSnakeAssets[source as keyof typeof snakeAssetSources] = await Assets.load<Texture>({"alias": source, "src": snakeAssetSources[source as keyof typeof snakeAssetSources]});
+        }
+    }
+
     constructor(app:Application, input:InputHandler) {
         super(app, input);
 
-        this.gameContainer
         input.on("directionPressed", this.onDirectionPressed, this);
         input.on("keyPressed", this.onKeyPressed, this);
 
         this.head = new BodyPart(this.gameContainer);
+        this.head.setTexture("snake_head");
         
         this.food = new GridSprite(this.gameContainer, undefined, Texture.WHITE);
         this.food.tint = "red";
@@ -37,13 +56,16 @@ export class SnakeGame extends MiniGame {
         this.nextDirection = Direction.LEFT
         this.currentDirection = this.nextDirection;
 
-        this.head.next?.destroy(true);
+        this.head.next = undefined;
         this.head.gridPosition.set(0);
+        this.head.direction = Direction.LEFT;
+
         let current = this.head;
         // Extend starting body
         for(let i = 1; i < 3; i++) {
             current.next = new BodyPart(this.gameContainer, new Point(i, 0));
             current = current.next;
+            current.direction = Direction.LEFT;
         }
 
         this.moveFood();
@@ -69,20 +91,19 @@ export class SnakeGame extends MiniGame {
         }
 
         this.currentDirection = this.nextDirection;
-        // Mirror on the axis
-        // [0,2] Negative, [1,3] Positive
-        if(this.currentDirection % 2 == 0) {
+        
+        // Mirror when negative
+        if(Direction.isNegative(this.currentDirection)) {
             step *= -1;
         }
 
-        // Vertical axis [0-1], vs Horizontal axis [2-3]
-        if(this.currentDirection < 2) {
+        if(Direction.isVertical(this.currentDirection)) {
             position.y += step;
         } else {
             position.x += step;
         }
 
-        this.moveSnakeBody(position);
+        this.moveSnakeBody(position, this.currentDirection);
     }
 
     onFinished(): void {
@@ -95,7 +116,7 @@ export class SnakeGame extends MiniGame {
     private onDirectionPressed(direction: Direction) {
         // Skip if new direction and current are on the same axis
         // Use a second "currentDirection" to prevent user from switching direction around this check in a single move
-        if((this.currentDirection < 2) == (direction < 2)) {
+        if((Direction.isVertical(this.currentDirection) == Direction.isVertical(direction))) {
             return;
         }
 
@@ -103,46 +124,44 @@ export class SnakeGame extends MiniGame {
         this.nextDirection = direction;
     }
 
-    private moveSnakeBody(position:PointData) {
+    private moveSnakeBody(position: PointData, direction: Direction) {
         // Check for collision at new position
-        //  Edge
-        if  (position.x < -10 || position.x > 10) {
+        //  Edge - End game
+        if  (position.x < -10 || position.x > 10
+          || position.y < -10 || position.y > 10) 
+        {
             console.warn("Hit edge!");
-            this.onFinished()
-            return;
-            //position.x = 9*-Math.sign(position.x)
+            return this.onFinished()
         }
-        if  (position.y < -10 || position.y > 10) {
-            console.warn("Hit edge!");
-            this.onFinished()
-            return;
-            //position.y = 9*-Math.sign(position.y)
-        }
-        //  Body
-        if(this.head.isAtGridPoint(position)) {
+
+        //  Body - End game
+        else if(this.head.isAtGridPoint(position)) {
             console.warn("Hit body!");
-            this.onFinished()
-            return;
+            return this.onFinished()
         }
 
-        //  Apple
-        if(this.food.isAtGridPoint(position)) {
-            console.log("Food");
+        //  Apple - Grow and move
+        else if(this.food.isAtGridPoint(position)) {
+            // Move the food somewhere else
             this.moveFood();
-            this.head.moveBody(position, true);
+            // Grow the body and move
+            this.head.moveBody(position, direction, true);
         }
-
-        this.head.moveBody(position);
-        
-        /*this.head.x %= 10;
-        this.head.y %= 10;*/
+        else {
+            // Move the body
+            this.head.moveBody(position, direction);
+        }
     }
 
+    /**
+     * Moves the food sprite to a random available grid cell
+     */
     private moveFood() {
         let newPosition:PointData;
 
-        // Check if there are no spaces left
+        // TODO: Check if there are no spaces left
 
+        // This is pretty inefficient and can get in bad loops once the snake covers most the board
         do {
             newPosition = {
                 x: Math.round(Math.random() * 20 - 10),
@@ -156,42 +175,70 @@ export class SnakeGame extends MiniGame {
 }
 
 class GridSprite extends Sprite {
-    gridSpacing = 32;
+    /** The size of a cell on the grid */
+    gridCellSize = 32;
     _gridPosition: ObservablePoint;
 
     constructor(parent:Container, position?:PointData, options?: SpriteOptions | Texture){
         super(options)
         this.anchor = 0.5
-        this.setSize(this.gridSpacing);
+        this.setSize(this.gridCellSize);
+        
+        parent.addChild(this);
 
+        // Initialize grid position with an observer to update the internal position
         this._gridPosition = new ObservablePoint({ _onUpdate: (p) => {
             if(p) {
-                this.position.x = Math.round(p.x) * this.gridSpacing
-                this.position.y = Math.round(p.y) * this.gridSpacing
+                this.position.x = Math.round(p.x) * this.gridCellSize
+                this.position.y = Math.round(p.y) * this.gridCellSize
             }
         }});
         
-        parent.addChild(this);
-        
+        // Update the grid position with the given position
+        // Initializing ObservablePoint with the position does not seem to trigger the _onUpdate event
         if(position) {
             this.gridPosition = position;
         }
     }
 
+    /**
+     * The position of the container on the x axis relative to the grid.
+     *
+     * An alias to gridPosition.x
+     */
     get x(): number {
         return this.gridPosition.x;
     }
+    /**
+     * The position of the container on the x axis relative to the grid.
+     *
+     * An alias to gridPosition.x
+     */
     set x(value: number) {
         this.gridPosition.x = value;
     }
+    /**
+     * The position of the container on the y axis relative to the grid.
+     *
+     * An alias to gridPosition.y
+     */
     get y(): number {
         return this.gridPosition.y;
     }
+    /**
+     * The position of the container on the y axis relative to the grid.
+     *
+     * An alias to gridPosition.y
+     */
     set y(value: number) {
         this.gridPosition.y = value;
     }
 
-
+    /**
+     * The grid point of this sprite
+     * 
+     * Handles transforming the grid position to and from the local coordinates
+     */
     get gridPosition():ObservablePoint {
         return this._gridPosition;
     }
@@ -199,54 +246,168 @@ class GridSprite extends Sprite {
         this._gridPosition.copyFrom(value);
     }
 
-    isAtGridPoint(position: PointData, log?:boolean):boolean {
-        if(log) {
-            console.log(this.gridPosition, position, this.gridPosition.equals(position));
-        }
-        return this.gridPosition.equals(position);
+    /**
+     * Checks if the sprite is at point `p`
+     * 
+     * An alias to gridPosition.equals(p)
+     * @param p The point to check
+     * @returns 
+     */
+    isAtGridPoint(p: PointData):boolean {
+        return this.gridPosition.equals(p);
+    }
+
+    setTexture(asset: SnakeAssets) {
+        this.texture = LoadedSnakeAssets[asset];
+        this.setSize(this.gridCellSize);
     }
 }
 
 class BodyPart extends GridSprite {
-    next?: BodyPart;
+    private _next?: BodyPart;
+    private _direction: Direction = Direction.UP;
 
     constructor(parent:Container, position?:PointData, next?: BodyPart) {
-        super(parent, position, Texture.WHITE);
-        this.next = next;
+        super(parent, position, LoadedSnakeAssets["snake_body"]);
+        this._next = next;
     }
 
+    /**
+      * Get the last body part
+      */
     get tail():BodyPart {
         if(!this.next) return this;
 
         return this.next.tail;
     }
 
+    /**
+     * Get the length of the body from *this* segment to the end
+     */
     get length():number {
         if(!this.next) return 1;
 
         return this.next.length + 1;
     }
 
-    moveBody(position: PointData, grow:boolean = false) {
-        if(grow) {
-            let newBody = new BodyPart(this.parent!, this.gridPosition);
-            newBody.next = this.next;
-            this.next = newBody;
-            
-            this.gridPosition.copyFrom(position);
+    /**
+     * The next connected body part
+     */
+    get next(): BodyPart | undefined {
+        return this._next;
+    }
+
+    /**
+     * The next connected body part
+     * 
+     * Setting to undefined will delete the connected chain
+     * 
+     * Changing to a different body part will update the new body part to have the old one as it's own next
+     */
+    set next(value: BodyPart | undefined) {
+        // If next is cleared, destroy the following body parts
+        if(!value) {
+            this._next?.destroy();
+            this._next = undefined;
             return;
         }
 
-        this.next?.moveBody(this.gridPosition);
+        // If next is already set, insert the new one in between
+        if(this.next) {
+            value._next = this.next;
+        }
+        this._next = value;
+    }
+
+    /**
+     * The direction this part is facing
+     */
+    get direction() {
+        return this._direction;
+    }
+
+    /**
+     * The direction this part is facing
+     * 
+     * Sets the rotation
+     */
+    set direction(value: Direction) {
+        this._direction = value
+        // Update the angle of the sprite
+        switch (value) {
+            case Direction.LEFT:
+                this.angle = -90
+                break;
+            case Direction.RIGHT:
+                this.angle = 90
+                break;
+            case Direction.DOWN:
+                this.angle = 180
+                break;
+            default:
+                this.angle = 0
+                break;
+        }
+    }
+
+    /**
+     * Recursively pulls the body chain to a new position
+     * @param position The position to move to
+     * @param direction The new direction to face
+     * @param grow Add a new body part instead of moving the chain
+     */
+    moveBody(position: PointData, direction:Direction, grow:boolean = false) {
+        // If we are growing we can skip moving the entire body and just insert the new part at the old location
+        if(grow) {
+            // Create a new body part at the old location
+            this.next = new BodyPart(this.parent!, this.gridPosition);
+        } else {
+            // Move the rest body to the old location
+            this.next?.moveBody(this.gridPosition, this.direction);
+        }
+
+        // Update the next's direction and variant
+        if(this.next) {
+            this.next.direction = this.direction;
+            this.next.updateVariant(direction);
+        }
+
+        // Update this position and direction
         this.gridPosition.copyFrom(position);
+        this.direction = direction;
+    }
+
+    /**
+     * Update the body variant between normal and curved based on the previous and current orientation if needed
+     * @param previousDirection Direction of the previous body part
+     */
+    updateVariant(previousDirection:Direction) {
+        // If the previous location and this one are the same then the body part is straight
+        if(previousDirection == this.direction) {
+            this.setTexture("snake_body");
+        } else {
+            // Otherwise it must be curved (forward and backwards or up and down should be impossible states)
+            this.setTexture("snake_curve");
+
+            // Check the orientation of the turn, 1 and -3 are counter clockwise, while -1 and 3 are clockwise
+            let direction = this.direction - previousDirection;
+            if(direction == -1 || direction == 3) {
+                // If we are clockwise, rotate -90 degrees to offset the curve sprite to match
+                this.angle -= 90;
+            }
+        }
     }
 
     isAtGridPoint(position: PointData):boolean {
+        // Also check the rest of the body parts that follow
         return super.isAtGridPoint(position) || this.next?.isAtGridPoint(position) || false;
     }
 
     destroy(options?: DestroyOptions): void {
+        // Destroy the following body parts as well
         this.next?.destroy(options);
+        this._next = undefined;
         super.destroy(options);
     }
 }
+

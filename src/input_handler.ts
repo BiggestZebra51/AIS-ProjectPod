@@ -69,13 +69,28 @@ export class InputHandler extends EventEmitter<{
     }
 }
 
+/// Clockwise
 const Direction = {
     UP: 0,
-    DOWN: 1,
-    LEFT: 2,
-    RIGHT: 3,
+    RIGHT: 1,
+    DOWN: 2,
+    LEFT: 3,
+    isVertical(value:number) {
+        return value % 2 == 0;
+    },
+    isHorizontal(value:number) {
+        return !this.isVertical(value);
+    },
+    isNegative(value:number) {
+        return value == Direction.UP || value == Direction.LEFT;
+    },
+    isPositive(value:number) {
+        return !this.isNegative(value);
+    }
 } as const;
 
-type Direction = (typeof Direction)[keyof typeof Direction];
+// https://stackoverflow.com/a/61276004
+type ExcludeFunctionPropertyNames<T> = {[K in keyof T]: T[K] extends Function ? never : K}[keyof T];
+type Direction = (typeof Direction)[ExcludeFunctionPropertyNames<typeof Direction>]
 
 export { Direction };

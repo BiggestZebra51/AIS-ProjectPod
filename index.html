@@ -8,26 +8,31 @@
     <title>PixiJS - Template</title>
 </head>
 
-<body>
+<body class="body-content">
     <!-- <div class="hero-image"></div> -->
-    <div class="topnav">
-        <button class="active" data-target="home">Home</button>
-        <button data-target="why">Why</button>
-        <button data-target="about">About</button>
-        <button data-target="games">Games</button>
-    </div>
-
-    <div class="pages"> 
+    <header class="header">
+        <div class="hero-image"><h1>Project Pod</h1></div>
+        <div class="topnav">
+            <button class="active" data-target="home">Home</button>
+            <button data-target="why">Why</button>
+            <button data-target="about">About</button>
+            <button data-target="games">Games</button>
+        </div>
+    </header>
+    <div class="main-content"> 
         <div id="home">Home</div>
         <div id="why">Why</div>
         <div id="about">About</div>
         <div id="games">
-            <div id="app" style="width: 500px; height: 500px;">
+            <div id="app">
                 <div id="pixi-container"></div>
             </div>
         </div>
     </div>
 
+    <footer class="footer">
+        footer
+    </footer>
     
     <script type="module" src="/src/games.ts"></script>
     <script type="module" src="/src/site.ts"></script>

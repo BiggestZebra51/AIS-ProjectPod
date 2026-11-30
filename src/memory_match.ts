@@ -1,11 +1,12 @@
 import { MiniGame } from "./mini_game";
 import 'pixi.js/math-extras';
-import { Application, Assets, Color, ObservablePoint, Point, Sprite, Texture, Ticker, type AssetsBundle } from "pixi.js";
+import { Assets, Color, ObservablePoint, Point, Sprite, Texture, Ticker, type AssetsBundle } from "pixi.js";
 import type { InputHandler } from "./input_handler";
 
 import * as Utility from './utility'
+import type { GameHandler } from "./games";
 
-const columns = 6;
+const columns = 5;
 const rows = 4;
 
 
@@ -21,7 +22,7 @@ export class MemoryMatchGame extends MiniGame {
     private _SelectedCard?:Card;
     private _LastClickTime:number = -9999;
 
-    constructor(app:Application, input:InputHandler) {
+    constructor(app:GameHandler, input:InputHandler) {
         super(app, input);
         this.targetResolution = 256;
 
@@ -67,7 +68,7 @@ export class MemoryMatchGame extends MiniGame {
             card.onRender(ticker);
         }
     }
-
+    
     async destroy(): Promise<void> {
         super.destroy();
         this.cards = [];

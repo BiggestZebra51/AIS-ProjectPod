@@ -1,4 +1,4 @@
-import { Sprite, Texture, type Application, Ticker, Point, Container, type PointData, type DestroyOptions, type SpriteOptions, ObservablePoint, Assets, type AssetsBundle } from "pixi.js";
+import { Sprite, Texture, Ticker, Point, Container, type PointData, type DestroyOptions, type SpriteOptions, ObservablePoint, Assets, type AssetsBundle } from "pixi.js";
 import { MiniGame } from "./mini_game";
 import { Direction, type InputHandler } from "./input_handler";
 import type { GameHandler } from "./games";
@@ -32,7 +32,7 @@ export class SnakeGame extends MiniGame {
     currentDirection:Direction = Direction.LEFT;
     paused: boolean = true;
 
-    constructor(app:Application, input:InputHandler) {
+    constructor(app:GameHandler, input:InputHandler) {
         super(app, input);
         this.background.texture = Texture.from('water');
 

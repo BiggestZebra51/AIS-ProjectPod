@@ -1,44 +1,78 @@
-import { Application } from "pixi.js";
+import { Application, Assets, Color, Container, FederatedPointerEvent, Point, Sprite, Text, Texture, Ticker, UPDATE_PRIORITY} from "pixi.js";
 import { SnakeGame } from "./snake.ts";
 import { InputHandler } from "./input_handler.ts";
 import type { MiniGame } from "./mini_game.ts";
+import { MemoryMatchGame } from "./memory_match.ts";
+
+import * as Utility from './utility'
 
 const LOCATION_HASH = "#games"
 
-class GameHandler {
-    app:Application;
+export class GameHandler extends Application {
     input:InputHandler;
     currentGame:MiniGame | undefined;
+    menu:MenuPanel = new MenuPanel(this);
+
+    gameTicker:Ticker = new Ticker();
+
+    private _paused = true;
 
     constructor() {
-        this.app = new Application();
+        super();
         this.input = new InputHandler();
-
-        this.setupApp();
     }
 
-    private async setupApp() {
+    public async setupApp() {
         const container = document.getElementById("pixi-container");
 
         // Initialize the application
-        await this.app.init({ background: "#1099bb", resizeTo: container||window });
+        await this.init({ background: "#1099bb", resizeTo: container||window });
         // Append the application canvas to the document body
-        container!.appendChild(this.app.canvas);
+        container!.appendChild(this.canvas);
         
         if(window.location.hash != LOCATION_HASH) {
-            this.stop();
+            this.halt();
         }
     
         window.addEventListener('hashchange', this.onLocationHashChanged.bind(this));
+
+        this.menu.initialize();
+
+        this.input.on("keyPressed", this.onKeyPressed, this);
     }
 
-    async loadGame() {
-        // TODO: Have game clean up
-        // TODO: Return static instance of a game if already created
-        // TODO: Have menu to pick game
-        await SnakeGame.loadAssets();
-        this.currentGame = new SnakeGame(this.app, this.input);
-        this.currentGame.start();
+    onKeyPressed(key:string) {
+        if(!this.currentGame) return;
+
+        if(key == "Space") {
+            if(this._paused) {
+                this.play();
+            } else {
+                this.pause();
+            }
+        }
+    }
+
+
+    async loadGame(game:"snake"|"memory") {
+        if(this.currentGame) {
+            await this.currentGame.destroy();
+        }
+        this.play();
+
+        switch (game) {
+            case "snake":
+                await Assets.loadBundle('game-snake');
+                this.currentGame = new SnakeGame(this, this.input);
+                this.currentGame.start();
+                break;
+            case "memory":
+                await Assets.loadBundle('game-memory');
+                this.currentGame = new MemoryMatchGame(this, this.input);
+                this.currentGame.start();
+                break;
+        }
+
     }
 
     async onGameFinished() {
@@ -53,23 +87,209 @@ class GameHandler {
         const url = new URL(ev.newURL);
         
         if(url.hash == LOCATION_HASH) {
-            this.start();
+            this.resume();
         } else {
-            this.stop();
+            this.halt();
         }
     }
 
-    private stop() {
-        this.app.ticker.stop();
+    private halt() {
+        this.ticker.stop();
         this.input.pause();
     }
-    private start() {
-        this.app.ticker.start();
+    private resume() {
+        this.ticker.start();
         this.input.unpause();
+    }
+
+    private pause() {
+        this.gameTicker.stop();
+        this.menu?.show();
+        this._paused = true;
+    }
+    private play() {
+        this.gameTicker.start();
+        this.input.unpause();
+
+        this.menu?.hide();
+        this._paused = false
     }
 }
 
+class MenuPanel extends Container {
+    private games: GameHandler;
+    private buttons: MenuButton[] = [];
 
+    constructor(app: GameHandler) {
+        super();
+
+        this.games = app;
+
+        const sprite = new Sprite(Texture.WHITE);
+        sprite.setSize(256);
+        sprite.alpha = 0.7;
+        sprite.anchor = 0.5
+        this.addChild(sprite);
+
+        this.addButton('snake', 'Snake', this.gameButtonPressed.bind(this));
+        this.addButton('memory', 'Memory matching', this.gameButtonPressed.bind(this));
+    }
+
+    initialize() {
+        this.games.stage.addChild(this);
+        this.games.renderer.on('resize', this.onResize, this);
+        this.onResize(this.games.screen.width, this.games.screen.height);
+     
+        this.games.ticker.add(this.renderTick, this, UPDATE_PRIORITY.LOW);
+    }
+
+    private renderTick(ticker:Ticker) {
+        for (const btn of this.buttons) {
+            btn.render(ticker);
+        }
+    }
+
+    private addButton(id:string, label:string, onPressed: (btn: MenuButton)=>void):MenuButton {
+        if(this.buttons.find(btn=>btn.id == id)) throw new Error("Button of id '" + id + "' already exists!");
+        
+        const button = new MenuButton(id, label, this.gameButtonPressed.bind(this));
+        this.buttons.push(button);
+        this.addChild(button);
+        this.alignButtons()
+        return button;
+    }
+
+    private alignButtons() {
+        for (let index = 0; index < this.buttons.length; index++) {
+            const button = this.buttons[index];
+            button.y = (button.height + 12) * index - (button.height * this.buttons.length/4);
+        }
+    }
+    
+    private onResize(width: number, height: number): void {
+        this.scale.set(width / 512);
+        this.position.set(width / 2, height / 2);
+    }
+    
+    private async gameButtonPressed(btn: MenuButton) {
+        switch (btn.id) {
+            case 'snake':
+                await this.games.loadGame('snake');
+                break;
+            case 'memory':
+                await this.games.loadGame('memory');
+                break
+            default:
+                console.warn('Unknown button id ' + btn.id);
+                break;
+        }
+    }
+
+    public show() {
+        this.visible = true;
+    }
+
+    public hide() {
+        this.visible = false;
+    }
+}
+
+class MenuButton extends Container {
+    private _background:Sprite;
+    private _id:string;
+    private _labelText:Text;
+
+    private _hovered:boolean = false;
+    private _pressed:boolean = false;
+
+    private _baseColor = new Color('white');
+    private _hoverColor = new Color(0xa8a8a8);
+    private _pressColor = new Color(0xeaeaea);
+
+    private _pressCallback:(btn: MenuButton)=>void;
+    
+    
+    public get id() : string {
+        return this._id;
+    }
+
+    
+    public get text() : string {
+        return this._labelText.text;
+    }
+    public set text(value : string) {
+        this._labelText.text = value;
+    }
+    
+    constructor(id:string, label:string, onPressed: (btn: MenuButton)=>void) {
+        super(Texture.WHITE);
+        this._id = id;
+
+        this._background = new Sprite({
+            texture:Texture.WHITE,
+            scale: {x: 200, y:50},
+            anchor: 0.5
+        })
+
+        this._labelText = new Text({
+            text: label,
+            style: {
+                fontSize: 24,
+                // /fill: 0xff1010,
+            }  
+        })
+        this._labelText.anchor = 0.5;
+
+        this.addChild(this._background);
+        this.addChild(this._labelText);
+
+        this._pressCallback = onPressed;
+
+        this.eventMode = 'static'
+        this.onpointerenter = this.onHoverEnter;
+        this.onpointerleave = this.onHoverExit;
+        this.onpointerdown = this.onPointerDown;
+        this.onpointerup = this.onPointerUp;
+        this.onclick = this.onClicked;
+    }
+
+    private onPointerDown(event: FederatedPointerEvent) {
+        this._pressed = true;
+    }
+    private onPointerUp(event: FederatedPointerEvent) {
+        this._pressed = false;
+    }
+
+    private onClicked(event: FederatedPointerEvent) {
+        this._pressCallback(this);
+    }
+
+    private onHoverExit(event: FederatedPointerEvent) {
+        this._hovered = false;
+    }
+    private onHoverEnter(event: FederatedPointerEvent) {
+        this._hovered = true;
+    }
+
+    render(ticker: Ticker) {
+        // If hovered, the target should be x1.2
+        let targetScale = 1;
+        let targetColor = this._baseColor;
+        
+        if(this._pressed) {
+            targetScale = 0.95;
+            targetColor = this._pressColor;
+        } else if(this._hovered) {
+            targetScale = 1.05;
+            targetColor = this._hoverColor;
+        }
+        
+        let targetScalePoint = new Point(targetScale, targetScale);
+
+        Utility.lerpSmoothPoint(this.scale, targetScalePoint, ticker.deltaTime, 0.5);
+        this.tint = Utility.lerpSmoothColor(this.tint, targetColor, ticker.deltaTime, 0.5);
+    }
+}
 
 declare global {
     var Games:GameHandler 
@@ -77,4 +297,4 @@ declare global {
 
 
 globalThis.Games = new GameHandler();
-globalThis.Games.loadGame();
+await globalThis.Games.setupApp();

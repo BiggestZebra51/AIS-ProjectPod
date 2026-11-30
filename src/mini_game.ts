@@ -1,8 +1,9 @@
-import { Container, Texture, TilingSprite, UPDATE_PRIORITY, type Application, type Ticker } from "pixi.js";
+import { Container, Texture, TilingSprite, UPDATE_PRIORITY, type Ticker } from "pixi.js";
 import type { InputHandler } from "./input_handler";
+import type { GameHandler } from "./games";
 
 export abstract class MiniGame {
-    protected app:Application;
+    protected app:GameHandler;
     protected input:InputHandler;
     protected gameContainer:Container;
     protected background: TilingSprite;
@@ -13,7 +14,7 @@ export abstract class MiniGame {
         this.onResize(this.app.screen.width, this.app.screen.height);
     }
 
-    constructor(app:Application, input: InputHandler) {
+    constructor(app:GameHandler, input: InputHandler) {
         this.app = app;
         this.input = input;
         this.gameContainer = new Container();
@@ -27,8 +28,8 @@ export abstract class MiniGame {
         });
 
         this.app.renderer.on('resize', this.onResize, this);
-        this.app.ticker.add(this.onUpdate, this, UPDATE_PRIORITY.HIGH);
-        this.app.ticker.add(this.onRender, this, UPDATE_PRIORITY.LOW);
+        this.app.gameTicker.add(this.onUpdate, this, UPDATE_PRIORITY.HIGH);
+        this.app.gameTicker.add(this.onRender, this, UPDATE_PRIORITY.LOW);
 
         this.onResize(this.app.screen.width, this.app.screen.height)
     }
@@ -52,8 +53,8 @@ export abstract class MiniGame {
 
     async destroy(): Promise<void> {
         this.app.renderer.removeListener('resize', this.onResize);
-        this.app.ticker.remove(this.onUpdate, this);
-        this.app.ticker.remove(this.onRender, this);
+        this.app.gameTicker.remove(this.onUpdate, this);
+        this.app.gameTicker.remove(this.onRender, this);
         this.gameContainer.destroy({children:true});
     }
 }

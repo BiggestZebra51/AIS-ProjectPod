@@ -1,5 +1,5 @@
 import { Application } from "pixi.js";
-import { MemoryMatchGame } from "./memory_match.ts";
+import { SnakeGame } from "./snake.ts";
 import { InputHandler } from "./input_handler.ts";
 
 (async () => {
@@ -14,7 +14,7 @@ import { InputHandler } from "./input_handler.ts";
   
   const input = new InputHandler();
 
-  let game = new MemoryMatchGame(app);
+  let game = new SnakeGame(app,input);
   game.start();
 
   // TODO: Remove testing variable

@@ -1,9 +1,12 @@
 const navigationTabs = document.querySelectorAll('.topnav button');
 
+const DEFAULT_PAGE = "#home"
 function reloadTabs() {
+    const location = window.location.hash? window.location.hash : DEFAULT_PAGE;
+
     for(const btn of navigationTabs) {
         const target = '#' + btn.getAttribute('data-target');
-        if(target == window.location.hash) {
+        if(target == location) {
             btn.classList.add("active");
             const targetBody = document.getElementById(btn.getAttribute('data-target')!);
             targetBody!.style.display = 'block'
@@ -29,5 +32,3 @@ for(const btn of navigationTabs) {
     btn.addEventListener('click', onTabButtonPressed)
 }
 reloadTabs();
-
-console.log(window.location.hash);

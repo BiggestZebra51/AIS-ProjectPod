@@ -44,7 +44,7 @@ export class GameHandler extends Application {
     onKeyPressed(key:string) {
         if(!this.currentGame) return;
 
-        if(key == "Space") {
+        if(key == "Space" || key == "Escape") {
             if(this._paused) {
                 this.play();
             } else {
